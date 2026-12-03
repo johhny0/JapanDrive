@@ -26,6 +26,7 @@ An open-world driving prototype built in Unreal Engine with C# gameplay code.
 - [`Docs/SOURCES.md`](Docs/SOURCES.md) - map data and licensing audit (PLATEAU, MLIT, GSI, OSM).
 - [`Docs/CSHARP-BINDING.md`](Docs/CSHARP-BINDING.md) - UnrealSharp vs UnrealCSharp, decision and spike plan.
 - [`Docs/MAP_PIPELINE.md`](Docs/MAP_PIPELINE.md) - how geodata becomes a driveable 1:1 Unreal world.
+- [`Docs/SETUP.md`](Docs/SETUP.md) - machine setup, verified versions and verification commands.
 - [`Docs/ADR/`](Docs/ADR/README.md) - architecture decision records (engine version, C# binding, audio source, car branding, map scale).
 
 ## Repository layout (target)
