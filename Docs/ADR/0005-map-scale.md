@@ -16,6 +16,7 @@ Compressing the map would break the core promise: real roads, real distances, re
 Use **literal 1:1 scale**: one metre in the real world equals 100 Unreal units, computed from real geodata.
 
 - Georeference: local tangent plane anchored in Yokohama, with Japan Plane Rectangular Coordinate System zone IX (EPSG:6677) for metric work.
+- Datum: national datum is JGD2024 since 2025-04-01, but most tooling and PLATEAU releases still use JGD2011. The difference is centimetre-scale, far below our 1% tolerance, so EPSG:6677 stays as the working projection and the source datum is recorded per dataset.
 - World size is unlimited through Large World Coordinates and World Partition.
 - Detail is **tiered**: full detail on and near drivable roads and landmarks, low detail for the surrounding city, impostors beyond the streamed ring.
 - Content is delivered per district, not per city. The v0.1 slice is Minato Mirai + Kannai + Yamashita Park + Yokohama Station.
