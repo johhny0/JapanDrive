@@ -18,6 +18,8 @@ The project requires C# as the gameplay language. Unreal has no official C# supp
 
 Adopt **UnrealSharp** with a thin C++ module kept for engine-level glue, and a strict split:
 
+See `Docs/CSHARP-BINDING.md` for the full comparison against UnrealCSharp, the weighted criteria and the fallback plan.
+
 - C# owns gameplay systems, simulation, data access and UI logic.
 - Blueprint owns content wiring, tuning knobs and designer-facing assets.
 - C++ stays minimal and only where the plugin requires it.
