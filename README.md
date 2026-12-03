@@ -45,4 +45,4 @@ An open-world driving prototype built in Unreal Engine with C# gameplay code.
 
 ## Status
 
-Pre-production. Scope and technology decisions recorded in `Docs/ADR/`. Next blocker: the toolchain (UE 5.8, Visual Studio, .NET SDK) is not installed on this machine yet.
+Pre-production. Scope and technology decisions recorded in `Docs/ADR/`. The toolchain is installed, the UE 5.8 project is created and both the native and managed modules build. Next gate: the C# spikes (P0-04 to P0-06) in `Docs/TASKS.md`.

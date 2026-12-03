@@ -1,0 +1,27 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "5.8",
+	"Category": "Game",
+	"Description": "JapanDrive - free-roam driving prototype set in a 1:1 recreation of Japan.",
+	"Modules": [
+		{
+			"Name": "JapanDrive",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "ChaosVehiclesPlugin",
+			"Enabled": true
+		},
+		{
+			"Name": "EnhancedInput",
+			"Enabled": true
+		},
+		{
+			"Name": "UnrealSharp",
+			"Enabled": true
+		}
+	]
+}

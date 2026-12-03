@@ -1,6 +1,6 @@
 # Development Environment
 
-Verified on 2026-12-03. Re-run the checks below before blaming the project for a build failure.
+Verified on 2026-12-03 after the project was created and built. Re-run the checks below before blaming the project for a build failure.
 
 ## Installed and working
 
@@ -9,34 +9,54 @@ Verified on 2026-12-03. Re-run the checks below before blaming the project for a
 | Unreal Engine | 5.8.4 (CL 58902052) | `C:\Epic Games\UE_5.8` | OK - editor, UBT and bundled .NET present |
 | Epic Launcher entry | UE_5.8 | manifest present | OK |
 | Visual Studio | Community 2026, 18.12.1 | `C:\Program Files\Microsoft Visual Studio\18\Community` | OK - NativeGame + ManagedDesktop workloads |
-| MSVC (VS 2026) | 14.52.37025 | `...\18\Community\VC\Tools\MSVC` | Works, but not the UE-preferred 14.50 |
-| Visual Studio Build Tools | 17.14.45 | `C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools` | OK - MSVC 14.44, the preferred VS2022 toolset |
+| MSVC used by UBT | 14.44.35230 | `C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools` | OK - in UE's preferred VS2022 range |
+| MSVC (VS 2026) | 14.52.37025 | `...\18\Community\VC\Tools\MSVC` | Not selected; above UE's preferred 14.50 |
 | Windows SDK | 10.0.26100.0 | `C:\Program Files (x86)\Windows Kits\10` | OK - above UE's minimum |
 | .NET runtime | 10.0.15 | `C:\Program Files\dotnet\shared` | OK |
-| .NET SDK | 11.0.100 | `C:\Program Files\dotnet\sdk` | **Wrong major version** (see below) |
+| .NET SDK | 10.0.404 and 11.0.100 | `C:\Program Files\dotnet\sdk` | OK - 10.0.404 selected under `Script/global.json` |
 | Git + LFS | 2.56.1 / 3.8.1 | - | OK |
 
-## Required fixes
+## Project toolchain
 
-### 1. Install the .NET 10 SDK (blocking for UnrealSharp)
+The project is a C++ Unreal project with UnrealSharp as a git submodule in `Plugins/UnrealSharp`.
 
-UnrealSharp targets .NET 10 and requires SDK 10.0.5 or newer. Only the 11.0.100 SDK is installed. SDKs install side by side, so this does not disturb anything.
+- Native module: `Source/JapanDrive` (C++), target files in `Source/`.
+- Managed module: `Script/JapanDrive/JapanDrive.csproj` (C#, `net10.0`).
+- SDK pin: `Script/global.json` asks for 10.0.201 and rolls forward within .NET 10, so 10.0.404 is used.
+- Generated files (`*.sln`, `*.slnx`, `Binaries/`, `Intermediate/`, `Script/**/bin`, `Script/**/obj`) are git-ignored.
+
+## Verified builds
 
 ```powershell
-winget install --id Microsoft.DotNet.SDK.10 -e
-dotnet --list-sdks   # expect a 10.0.x entry
+# Native editor target
+& 'C:\Epic Games\UE_5.8\Engine\Build\BatchFiles\Build.bat' `
+  JapanDriveEditor Win64 Development `
+  -Project="C:\Projects\JapanDrive\JapanDrive.uproject" -WaitMutex
+
+# Managed project (UnrealSharp automation, writes the load order)
+& 'C:\Epic Games\UE_5.8\Engine\Build\BatchFiles\RunUAT.bat' BuildUserSolution `
+  -ScriptDir="C:\Projects\JapanDrive" `
+  -ScriptsForProject="C:\Projects\JapanDrive\JapanDrive.uproject" `
+  -Project="C:\Projects\JapanDrive\JapanDrive.uproject" `
+  -OutputPath="C:\Projects\JapanDrive\Binaries\Managed\net10.0" `
+  -TargetConfiguration=Development
 ```
 
-### 2. Install the MSVC 14.50 toolset (recommended)
+The native build completed and linked `UnrealEditor-JapanDrive.dll` together with all UnrealSharp modules. The managed project is generated with:
 
-UE 5.8's `Engine/Config/Windows/Windows_SDK.json` lists `14.50.35717-14.50.99999` as the preferred VS 2026 toolset. Installed is 14.52, which is above the minimum and not banned, so UBT will most likely fall back with a warning. Matching the preferred toolset avoids unexplained compiler edge cases.
+```powershell
+& 'C:\Epic Games\UE_5.8\Engine\Build\BatchFiles\RunUAT.bat' GenerateProject `
+  -ScriptDir="C:\Projects\JapanDrive" `
+  -ScriptsForProject="C:\Projects\JapanDrive\JapanDrive.uproject" `
+  -Project="C:\Projects\JapanDrive\JapanDrive.uproject" `
+  -ProjectName=JapanDrive `
+  -ProjectFolder="C:\Projects\JapanDrive\Script\JapanDrive" `
+  -GenerateSolution=true -RunUSharpProjectSetup=true
+```
 
-In the Visual Studio Installer, open *Modify* -> *Individual components* and add:
+## Optional hardening
 
-- `MSVC v14.50 - VS 2026 C++ x64/x86 build tools`
-- `C++ ATL for v14.50`
-
-Or from an elevated shell:
+The `.vsconfig` in the repository lists the recommended Visual Studio components, including `MSVC v14.50`. It is not required: UBT already built successfully with MSVC 14.44 from the VS 2022 Build Tools. Installing 14.50 removes a class of unexplained toolchain differences and lets you use VS 2026 consistently.
 
 ```powershell
 & "C:\Program Files (x86)\Microsoft Visual Studio\Installer\setup.exe" modify `
@@ -45,11 +65,7 @@ Or from an elevated shell:
   --add Microsoft.VisualStudio.Component.VC.14.50.18.0.ATL --quiet
 ```
 
-## Optional
-
-- VS Tools for Unreal Engine (`Component.Unreal.Ide`, `Component.Unreal.Debugger`) for debugging and Blueprint navigation from Visual Studio.
-- .NET Framework 4.6.2 targeting pack, listed in UE's suggested components.
-- Windows 11 SDK 22621 is listed as suggested, but 26100 is installed and within UE's supported range. No action unless UBT complains.
+Also optional: VS Tools for Unreal Engine (`Component.Unreal.Ide`, `Component.Unreal.Debugger`) and the .NET Framework 4.6.2 targeting pack. Windows 11 SDK 22621 is suggested by UE but 26100 is installed and within the supported range.
 
 ## Verification commands
 
@@ -67,8 +83,8 @@ dotnet --list-sdks
 
 ## Next gate
 
-With the .NET 10 SDK in place, P0-03 is done and the C# spikes (P0-04 to P0-06) can start.
+P0-03 is done. The remaining Phase 0 work is the C# spikes: P0-04 (C# actor), P0-05 (C++/C# interop) and P0-06 (Windows Shipping package).
 
 ## Footprint
 
-- C: 556 GB free with the engine installed. Budget ~150 GB per engine version including DDC.
+- C: 538 GB free with the engine, plugin and project built. Budget ~150 GB per engine version including DDC.

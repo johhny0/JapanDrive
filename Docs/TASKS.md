@@ -30,7 +30,7 @@ Goal: remove every unknown that could invalidate months of work. Nothing here is
 
 - [x] **P0-01** Confirm engine version. `M` - UE 5.9 exists only as a Preview (Nov 2026, full release planned 2027). Pin **UE 5.8** as the production version and record it in an ADR. Re-evaluate 5.9 after its full release. **Done: ADR-0001.**
 - [x] **P0-02** Evaluate C# binding options for UE 5.8. `M` - UnrealSharp (active, .NET 10, UE 5.6-5.8) vs UnrealCSharp vs C++/Blueprint only. Produce a short comparison and pick one. **Done: `Docs/CSHARP-BINDING.md` - UnrealSharp, pending spikes.**
-- [ ] **P0-03** Install toolchain: UE 5.8, Visual Studio with the game C++ workload, .NET 10 SDK. `S` - **in progress, see `Docs/SETUP.md`:** engine and VS 2026 are in place; the .NET 10 SDK and the preferred MSVC 14.50 toolset are still missing.
+- [x] **P0-03** Install toolchain: UE 5.8, Visual Studio with the game C++ workload, .NET 10 SDK. `S` - **Done: UE 5.8.4, VS 2026 with the NativeGame workload, .NET SDK 10.0.404, UnrealSharp submodule and a built native + managed project. See `Docs/SETUP.md`.**
 - [ ] **P0-04** Spike: build UnrealSharp against UE 5.8 and spawn a C# actor that moves. `M` - proves the whole premise.
 - [ ] **P0-05** Spike: C# <-> Blueprint <-> C++ interop (call BP from C#, expose C# class as BP base, call C++ from C#). `M`
 - [ ] **P0-06** Spike: package a Windows Shipping build that contains C# assemblies and the plugin. `L` - this is where C#-in-UE usually breaks; resolve before P1.
