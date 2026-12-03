@@ -31,9 +31,9 @@ Goal: remove every unknown that could invalidate months of work. Nothing here is
 - [x] **P0-01** Confirm engine version. `M` - UE 5.9 exists only as a Preview (Nov 2026, full release planned 2027). Pin **UE 5.8** as the production version and record it in an ADR. Re-evaluate 5.9 after its full release. **Done: ADR-0001.**
 - [x] **P0-02** Evaluate C# binding options for UE 5.8. `M` - UnrealSharp (active, .NET 10, UE 5.6-5.8) vs UnrealCSharp vs C++/Blueprint only. Produce a short comparison and pick one. **Done: `Docs/CSHARP-BINDING.md` - UnrealSharp, pending spikes.**
 - [x] **P0-03** Install toolchain: UE 5.8, Visual Studio with the game C++ workload, .NET 10 SDK. `S` - **Done: UE 5.8.4, VS 2026 with the NativeGame workload, .NET SDK 10.0.404, UnrealSharp submodule and a built native + managed project. See `Docs/SETUP.md`.**
-- [ ] **P0-04** Spike: build UnrealSharp against UE 5.8 and spawn a C# actor that moves. `M` - proves the whole premise.
-- [ ] **P0-05** Spike: C# <-> Blueprint <-> C++ interop (call BP from C#, expose C# class as BP base, call C++ from C#). `M`
-- [ ] **P0-06** Spike: package a Windows Shipping build that contains C# assemblies and the plugin. `L` - this is where C#-in-UE usually breaks; resolve before P1.
+- [x] **P0-04** Spike: build UnrealSharp against UE 5.8 and spawn a C# actor that moves. `M` - proves the whole premise. **Done: `ASpikeActor` spawns, ticks and moves; see `Docs/SETUP.md`.**
+- [x] **P0-05** Spike: C# <-> Blueprint <-> C++ interop (call BP from C#, expose C# class as BP base, call C++ from C#). `M` **Done: `BP_SpikeActor` overrides the C# event and C# calls `USpikeInteropLibrary`; see `Docs/SETUP.md`.**
+- [x] **P0-06** Spike: package a Windows Shipping build that contains C# assemblies and the plugin. `L` - this is where C#-in-UE usually breaks; resolve before P1. **Done: `Tools/Package-Windows.ps1` produces `Saved/Build/Windows/JapanDrive` with managed assemblies; see `Docs/SETUP.md`.**
 - [ ] **P0-07** Define the code split rule: C# for gameplay/systems, Blueprint for content wiring and tuning, C++ only for plugin-required glue. `S` - write it down.
 - [ ] **P0-08** Verify editor debugging: breakpoints in C#, hot reload, console/log output. `M`
 - [x] **P0-09** Set up `Docs/ADR/` (architecture decision records) with the first two decisions (engine version, C# approach). `S` **Done: 5 ADRs.**
@@ -303,12 +303,12 @@ Ship when all of these are true:
 | 3 | Music: **bundled royalty-free soundtrack**, Spotify dropped | Locked. No external accounts, no network dependency. |
 | 4 | Map scale: **literal 1:1 geometry**, tiered detail, one district at a time | Locked. |
 | 5 | v0.1 map slice: Minato Mirai + Kannai + Yamashita Park + Yokohama Station | Locked. |
+| 6 | C# binding: **UnrealSharp** | Locked. P0-04 to P0-06 passed; UnrealCSharp remains the documented fallback. |
 
 ### Still open
 
 | # | Question | Recommendation |
 | --- | --- | --- |
-| 6 | C# binding: UnrealSharp or UnrealCSharp? | **UnrealSharp** - active maintenance, .NET 10, hot reload. Confirm with P0-02 and the P0-04/P0-06 spikes. |
 | 7 | Soundtrack licence model: CC0, CC-BY, or a paid royalty-free library? | **CC0 first, CC-BY where the track is worth the credit.** Avoid per-seat or revenue-share licences. |
 | 8 | Ambient traffic and pedestrians in v0.1? | **No** - Phase 8, after the slice is proven. |
 

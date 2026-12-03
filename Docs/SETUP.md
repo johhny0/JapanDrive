@@ -21,7 +21,8 @@ Verified on 2026-12-03 after the project was created and built. Re-run the check
 The project is a C++ Unreal project with UnrealSharp as a git submodule in `Plugins/UnrealSharp`.
 
 - Native module: `Source/JapanDrive` (C++), target files in `Source/`.
-- Managed module: `Script/JapanDrive/JapanDrive.csproj` (C#, `net10.0`).
+- Managed module: `Script/JapanDrive/JapanDrive.Gameplay.csproj` (C#, `net10.0`, assembly `JapanDrive.Gameplay`).
+- The native module produces a generated glue assembly called `JapanDrive.dll`. The user project must not use the same assembly name, so its project file is `JapanDrive.Gameplay.csproj` rather than `JapanDrive.csproj`.
 - SDK pin: `Script/global.json` asks for 10.0.201 and rolls forward within .NET 10, so 10.0.404 is used.
 - Generated files (`*.sln`, `*.slnx`, `Binaries/`, `Intermediate/`, `Script/**/bin`, `Script/**/obj`) are git-ignored.
 
@@ -49,10 +50,84 @@ The native build completed and linked `UnrealEditor-JapanDrive.dll` together wit
   -ScriptDir="C:\Projects\JapanDrive" `
   -ScriptsForProject="C:\Projects\JapanDrive\JapanDrive.uproject" `
   -Project="C:\Projects\JapanDrive\JapanDrive.uproject" `
-  -ProjectName=JapanDrive `
+  -ProjectName=JapanDrive.Gameplay `
   -ProjectFolder="C:\Projects\JapanDrive\Script\JapanDrive" `
   -GenerateSolution=true -RunUSharpProjectSetup=true
 ```
+
+Do not call `GenerateProject` with `-ProjectName=JapanDrive`: that would create `JapanDrive.csproj`, whose assembly would collide with the generated glue assembly of the same name.
+
+## Phase 0 spike verification
+
+P0-04, P0-05 and P0-06 passed on 2026-12-03.
+
+| Check | Evidence |
+| --- | --- |
+| C# actor spawns and ticks | `Script/JapanDrive/Spikes/ASpikeActor.cs` is spawned as `/Script/UnrealSharp.SpikeActor_C` and moves every tick. |
+| C# calls native C++ | The actor calls `USpikeInteropLibrary.GetNativeMessage()`; the log shows `C# -> C++: C++ says hello from USpikeInteropLibrary`. |
+| Blueprint derives from a C# class | `Content/Spikes/BP_SpikeActor.uasset` has `ASpikeActor` as its parent. |
+| C# dispatches to Blueprint | `OnSpikeEvent` is overridden in the Blueprint and logs `Hello from C#`. |
+| Shipping package contains managed code | `Saved/Build/Windows/JapanDrive/Binaries/Managed/net10.0` contains `JapanDrive.dll`, `JapanDrive.Gameplay.dll`, `UnrealSharp.dll`, the .NET runtime, `GlueCode.LoadOrder.json` and `UserCode.LoadOrder.json`. |
+
+The spike map is `Content/Maps/L_Spike.umap`. Recreate the assets with the Python scripts in `Tools/Python/`:
+
+```powershell
+# Base C# actor test
+& 'C:\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe' `
+  'C:\Projects\JapanDrive\JapanDrive.uproject' -NullRHI -unattended -nop4 -nosplash `
+  -ExecCmds="py C:/Projects/JapanDrive/Tools/Python/create_spike_map.py"
+
+# Blueprint subclass and interop test
+& 'C:\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe' `
+  'C:\Projects\JapanDrive\JapanDrive.uproject' -NullRHI -unattended -nop4 -nosplash `
+  -ExecCmds="py C:/Projects/JapanDrive/Tools/Python/create_spike_blueprint.py"
+```
+
+Run the spike map in a game process:
+
+```powershell
+& 'C:\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe' `
+  'C:\Projects\JapanDrive\JapanDrive.uproject' /Game/Maps/L_Spike `
+  -game -NullRHI -unattended -nop4 -nosplash -log -stdout
+```
+
+The log should contain `JapanDrive C# spike: BeginPlay`, the C++ message, `Hello from C#`, and periodic `tick location` lines.
+
+## Packaging a Windows build
+
+UnrealSharp needs two steps: a normal UE package first, then its managed publish into the packaged project folder. `Tools/Package-Windows.ps1` runs both:
+
+```powershell
+& 'C:\Projects\JapanDrive\Tools\Package-Windows.ps1'
+```
+
+The equivalent manual sequence is:
+
+```powershell
+# 1. Build, cook, stage and archive the UE package.
+$env:uebp_UATMutexNoWait = '1'
+& 'C:\Epic Games\UE_5.8\Engine\Build\BatchFiles\RunUAT.bat' BuildCookRun `
+  -project="C:\Projects\JapanDrive\JapanDrive.uproject" `
+  -noP4 -platform=Win64 -clientconfig=Shipping `
+  -build -cook -stage -pak -archive `
+  -archivedirectory="C:\Projects\JapanDrive\Saved\Build\Windows" `
+  -map=/Game/Maps/L_Spike -unattended -utf8output
+
+# 2. Publish the managed assemblies into the packaged project folder.
+& 'C:\Epic Games\UE_5.8\Engine\Build\BatchFiles\RunUAT.bat' PackageProject `
+  -ScriptDir="C:\Projects\JapanDrive\Plugins\UnrealSharp\Build\Scripts" `
+  -Project="C:\Projects\JapanDrive\JapanDrive.uproject" `
+  -ArchiveDirectory="C:\Projects\JapanDrive\Saved\Build\Windows\JapanDrive" `
+  -UETargetType=Game -UEBuildConfig=Shipping -TargetPlatform=Win64 `
+  -unattended -nop4
+```
+
+Two details matter:
+
+- `uebp_UATMutexNoWait=1` is required for command-line packaging. During cook, UnrealSharp starts its own UAT process to build user code while the parent UAT still holds the single-instance mutex. Without this variable the cook fails with "A conflicting instance of AutomationTool is already running".
+- Pass the packaged **project** folder (`Saved\Build\Windows\JapanDrive`) as `-ArchiveDirectory` to UnrealSharp's `PackageProject`, not the archive root. The managed files must land in `JapanDrive\Binaries\Managed\net10.0` next to the packaged executable.
+
+Shipping builds compile most logging out. A packaged Shipping build can be launched without an editor, but its stdout is normally silent. Use a Development package if you need a run log.
 
 ## Optional hardening
 

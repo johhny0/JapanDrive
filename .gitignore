@@ -3,6 +3,7 @@ Binaries/
 DerivedDataCache/
 Intermediate/
 Saved/
+Build/**/FileOpenOrder/
 .vs/
 *.VC.db
 *.VC.opendb

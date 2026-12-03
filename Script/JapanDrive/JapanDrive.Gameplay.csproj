@@ -5,4 +5,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <Import Project="..\..\Plugins\UnrealSharp\UnrealSharp.Shared.props" />
+  <ItemGroup>
+    <Reference Include="JapanDrive">
+      <HintPath>..\..\Binaries\Managed\net10.0\JapanDrive.dll</HintPath>
+    </Reference>
+  </ItemGroup>
 </Project>

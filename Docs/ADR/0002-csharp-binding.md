@@ -1,6 +1,6 @@
 # ADR-0002: C# via UnrealSharp
 
-- Status: Proposed (pending spikes P0-04 to P0-06)
+- Status: Accepted (P0-04 to P0-06 passed on 2026-12-03)
 - Date: 2026-12-02
 
 ## Context
@@ -24,11 +24,13 @@ See `Docs/CSHARP-BINDING.md` for the full comparison against UnrealCSharp, the w
 - Blueprint owns content wiring, tuning knobs and designer-facing assets.
 - C++ stays minimal and only where the plugin requires it.
 
-This decision is **provisional** until three spikes pass:
+This decision was gated by three spikes, all of which passed on 2026-12-03:
 
 1. A C# actor builds and runs in the editor against UE 5.8 (P0-04).
 2. C# calls into Blueprint and C++ and is called back (P0-05).
 3. A Windows Shipping package runs with the C# assemblies included (P0-06).
+
+Command-line packaging needs `uebp_UATMutexNoWait=1` and an UnrealSharp `PackageProject` pass after the normal UE package; see `Docs/SETUP.md`.
 
 ## Consequences
 

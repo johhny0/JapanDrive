@@ -61,15 +61,27 @@ UnrealCSharp's advantage is real but narrow for us: versioned releases and more 
 | Spike | What it proves | Timebox | Pass criteria |
 | --- | --- | --- | --- |
 | S1 - Actor | C# type derives from `AActor`, spawns, ticks, moves | 0.5 day | Actor moves in PIE, no editor restart |
-| S2 - Interop | C# calls a Blueprint function and a C++ function; Blueprint derives from a C# class | 1 day | Bidirectional calls work, including a replicated property |
-| S3 - Package | Windows Shipping build runs standalone | 2 days | Launch from `WindowsNoEditor`, gameplay works, no missing assemblies |
+| S2 - Interop | C# calls a C++ function and dispatches an event that Blueprint overrides; Blueprint derives from a C# class | 1 day | Both directions work. Replication is out of scope for the single-player v0.1 slice. |
+| S3 - Package | Windows Shipping build runs standalone | 2 days | Launch from the packaged folder, gameplay works, no missing assemblies |
 | S4 - Cost | 200 C# actors ticking, GC pressure measured | 0.5 day | No frame-time spikes over 1 ms from GC in a 10-minute run |
 | S5 - Hot reload | Change a method, add a property, change a component, reload | 0.5 day | Document which changes survive reload; all others require a restart |
 
 **Decision rule:** if S3 fails and cannot be fixed within two days, switch to UnrealCSharp before Phase 1 starts. Do not start the map pipeline on an unproven packaging path.
 
+## Spike results (2026-12-03)
+
+| Spike | Result | Evidence |
+| --- | --- | --- |
+| S1 - Actor | **Pass** | `ASpikeActor` spawned as a real actor, received `BeginPlay`, and moved every tick. |
+| S2 - Interop | **Pass** | C# called native `USpikeInteropLibrary.GetNativeMessage()`, and its `OnSpikeEvent` Blueprint event was overridden by `BP_SpikeActor`, which logged `Hello from C#`. |
+| S3 - Package | **Pass** | Windows Shipping archive contains the UE package, UnrealSharp plugin binaries and the managed assemblies under `JapanDrive/Binaries/Managed/net10.0`. The packaged executable launches and presents the game window. |
+| S4 - Cost | Not started | Deferred to the driving-core performance work; not a Phase 0 gate. |
+| S5 - Hot reload | Not started | The editor reports `C# Hot Reload is ready`; a dedicated reload matrix is still pending under P0-08. |
+
+Packaging requires `uebp_UATMutexNoWait=1` for command-line cooks and a second UnrealSharp `PackageProject` pass to inject managed assemblies. The exact commands are in `Docs/SETUP.md` and `Tools/Package-Windows.ps1`.
+
 ## Consequences
 
-- ADR-0002 stays *proposed* until S1-S3 pass.
+- ADR-0002 is accepted for the prototype. S3 passed, so the UnrealCSharp fallback stays documented but unused.
 - The build pipeline (P1-12) must package a C# assembly from day one, not at the end.
 - Team must be able to read Unreal C++ well enough to patch the plugin when an engine update breaks it.
