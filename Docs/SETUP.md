@@ -89,6 +89,11 @@ The spike map is `Content/Maps/L_Spike.umap`. Recreate the assets with the Pytho
 & 'C:\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe' `
   'C:\Projects\JapanDrive\JapanDrive.uproject' -NullRHI -unattended -nop4 -nosplash `
   -ExecCmds="py C:/Projects/JapanDrive/Tools/Python/create_spike_blueprint.py"
+
+# Enhanced Input actions and mapping contexts
+& 'C:\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe' `
+  'C:\Projects\JapanDrive\JapanDrive.uproject' -NullRHI -unattended -nop4 -nosplash `
+  -ExecCmds="py C:/Projects/JapanDrive/Tools/Python/create_input_assets.py"
 ```
 
 Run the spike map in a game process:
