@@ -34,8 +34,8 @@ Goal: remove every unknown that could invalidate months of work. Nothing here is
 - [x] **P0-04** Spike: build UnrealSharp against UE 5.8 and spawn a C# actor that moves. `M` - proves the whole premise. **Done: `ASpikeActor` spawns, ticks and moves; see `Docs/SETUP.md`.**
 - [x] **P0-05** Spike: C# <-> Blueprint <-> C++ interop (call BP from C#, expose C# class as BP base, call C++ from C#). `M` **Done: `BP_SpikeActor` overrides the C# event and C# calls `USpikeInteropLibrary`; see `Docs/SETUP.md`.**
 - [x] **P0-06** Spike: package a Windows Shipping build that contains C# assemblies and the plugin. `L` - this is where C#-in-UE usually breaks; resolve before P1. **Done: `Tools/Package-Windows.ps1` produces `Saved/Build/Windows/JapanDrive` with managed assemblies; see `Docs/SETUP.md`.**
-- [ ] **P0-07** Define the code split rule: C# for gameplay/systems, Blueprint for content wiring and tuning, C++ only for plugin-required glue. `S` - write it down.
-- [ ] **P0-08** Verify editor debugging: breakpoints in C#, hot reload, console/log output. `M`
+- [x] **P0-07** Define the code split rule: C# for gameplay/systems, Blueprint for content wiring and tuning, C++ only for plugin-required glue. `S` - write it down. **Done: `Docs/CODE_CONVENTIONS.md`.**
+- [ ] **P0-08** Verify editor debugging: breakpoints in C#, hot reload, console/log output. `M` **Partial 2026-12-04: symbols and log output verified, hot reload already shown by P1-04; VS attach/breakpoint steps in `Docs/SETUP.md`, one breakpoint hit left to confirm interactively.**
 - [x] **P0-09** Set up `Docs/ADR/` (architecture decision records) with the first two decisions (engine version, C# approach). `S` **Done: 5 ADRs.**
 - [x] **P0-10** Map scale decision: commit to 1:1 real-world scale in one continuous coordinate space with tiered detail. `S` - see "Map reality check" below. **Done: ADR-0005.**
 - [x] **P0-11** Define the v0.1 map slice: **Minato Mirai 21 + Kannai + Yamashita Park + Yokohama Station** (Naka-ku / Nishi-ku). `S`
@@ -59,17 +59,17 @@ Goal: remove every unknown that could invalidate months of work. Nothing here is
 
 Goal: a clean, versioned project where a C# feature can be added, debugged and packaged in one afternoon.
 
-- [ ] **P1-01** Create the UE 5.8 project from the Vehicle template with World Partition, Lumen and Nanite enabled. `S`
+- [x] **P1-01** Create the UE 5.8 project from the Vehicle template with World Partition, Lumen and Nanite enabled. `S` **Done: `EngineAssociation` 5.8, `ChaosVehiclesPlugin` on, Vehicle template assets and maps under `Content/VehicleTemplate/`; `L_Yokohama` is partitioned (external actors + RuntimeHash), `r.Nanite.ProjectEnabled=True`, Lumen GI/reflections via `r.DynamicGlobalIlluminationMethod=1` / `r.ReflectionMethod=1` on DX12.**
 - [x] **P1-02** Initialise Git with Git LFS; add UE and .NET ignore rules (`Binaries/`, `Intermediate/`, `Saved/`, `DerivedDataCache/`, `bin/`, `obj/`). `S` **Done: repo on `main`, LFS installed locally.**
-- [ ] **P1-03** Create the folder structure defined in `README.md` and an asset/class naming convention doc. `S`
-- [ ] **P1-04** Integrate UnrealSharp: plugin, C# project, build scripts, hot reload verified. `M`
-- [ ] **P1-05** Create the core C# assembly layout: `JapanDrive.Core`, `.Vehicles`, `.Weather`, `.Radio`, `.UI`. `S`
-- [ ] **P1-06** Add a lightweight service locator plus structured logging wrapped around UE_LOG. `S`
+- [x] **P1-03** Create the folder structure defined in `README.md` and an asset/class naming convention doc. `S` **Done: `Docs/CODE_CONVENTIONS.md` and `Content/JapanDrive/*` folders.**
+- [x] **P1-04** Integrate UnrealSharp: plugin, C# project, build scripts, hot reload verified. `M` **Done: editor hot reload reports ready; `BuildUserSolution` and packaged Shipping builds load `JapanDrive.Gameplay.dll`; see `Docs/SETUP.md`.**
+- [x] **P1-05** Create the core C# assembly layout: `JapanDrive.Core`, `.Vehicles`, `.Weather`, `.Radio`, `.UI`. `S` **Done: five pure projects plus the UE-facing `JapanDrive.Gameplay` project.**
+- [x] **P1-06** Add a lightweight service locator plus structured logging wrapped around UE_LOG. `S` **Done: `ServiceLocator`, `JdLog`, `UnrealJdLogger`; bootstrap log verified in game.**
 - [ ] **P1-07** Create `GameInstance` subsystem and world subsystem bootstraps in C#. `S`
 - [ ] **P1-08** Settings + save system: `UGameUserSettings` wrapper, JSON save file, versioned schema. `M`
 - [ ] **P1-09** Enhanced Input setup: input mapping contexts per mode, device auto-detection (keyboard/mouse, gamepad, wheel + pedals). `M`
 - [ ] **P1-10** Debug toolkit: console commands (`jd.weather`, `jd.car`, `jd.tp`), on-screen debug HUD, `stat` presets. `S`
-- [ ] **P1-11** Unit test harness for C# (xUnit or NUnit) covering pure logic only (weather mapping, unit conversion). `S`
+- [x] **P1-11** Unit test harness for C# (xUnit or NUnit) covering pure logic only (weather mapping, unit conversion). `S` **Done: `Tests/JapanDrive.Tests`, 21 tests passing.**
 - [ ] **P1-12** Local build script: one command that compiles C# and packages a Development build. `M`
 - [ ] **P1-13** Add the third-party attribution screen skeleton (OSM, PLATEAU, audio, fonts). `S`
 

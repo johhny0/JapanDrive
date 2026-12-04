@@ -74,6 +74,7 @@ CC BY 4.0 requires stating that changes were made. The credits screen must say t
 
 - **Building and landmark designs** - the Landmark Tower, Cosmo Clock 21 and similar are architectural works and registered trademarks. Fine for an internal prototype, needs review before any public build.
 - **Car badges** - see ADR-0004.
+- **Vehicle models** - `"GTR-r34"` by Arjun.JS, [Sketchfab](https://skfb.ly/o6HqU), **CC BY 4.0** ([licence](https://creativecommons.org/licenses/by/4.0/)), source `Content/JapanDrive/Vehicles/Source/gtr-r34.glb`. Imported into Unreal and re-materialised. Credit line: `"GTR-r34" by Arjun.JS, CC BY 4.0`.
 - **Fonts** - use SIL OFL only, and list them in the credits.
 - **Music** - see ADR-0003 and `Docs/AUDIO_LICENSES.md` (Phase 6).
 

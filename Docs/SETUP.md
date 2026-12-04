@@ -22,7 +22,9 @@ The project is a C++ Unreal project with UnrealSharp as a git submodule in `Plug
 
 - Native module: `Source/JapanDrive` (C++), target files in `Source/`.
 - Managed module: `Script/JapanDrive/JapanDrive.Gameplay.csproj` (C#, `net10.0`, assembly `JapanDrive.Gameplay`).
+- Pure C# projects: `JapanDrive.Core`, `JapanDrive.Vehicles`, `JapanDrive.Weather`, `JapanDrive.Radio` and `JapanDrive.UI` under `Script/JapanDrive/`. They have no UnrealSharp dependency and are unit-tested from `Tests/JapanDrive.Tests`.
 - The native module produces a generated glue assembly called `JapanDrive.dll`. The user project must not use the same assembly name, so its project file is `JapanDrive.Gameplay.csproj` rather than `JapanDrive.csproj`.
+- The gameplay project must exclude the pure project folders from its default `*.cs` glob, or those files compile into two assemblies. See the `Compile Remove` entries in `JapanDrive.Gameplay.csproj`.
 - SDK pin: `Script/global.json` asks for 10.0.201 and rolls forward within .NET 10, so 10.0.404 is used.
 - Generated files (`*.sln`, `*.slnx`, `Binaries/`, `Intermediate/`, `Script/**/bin`, `Script/**/obj`) are git-ignored.
 
@@ -41,6 +43,12 @@ The project is a C++ Unreal project with UnrealSharp as a git submodule in `Plug
   -Project="C:\Projects\JapanDrive\JapanDrive.uproject" `
   -OutputPath="C:\Projects\JapanDrive\Binaries\Managed\net10.0" `
   -TargetConfiguration=Development
+```
+
+Pure C# logic tests run without the editor:
+
+```powershell
+dotnet test Tests\JapanDrive.Tests\JapanDrive.Tests.csproj
 ```
 
 The native build completed and linked `UnrealEditor-JapanDrive.dll` together with all UnrealSharp modules. The managed project is generated with:
@@ -91,7 +99,18 @@ Run the spike map in a game process:
   -game -NullRHI -unattended -nop4 -nosplash -log -stdout
 ```
 
-The log should contain `JapanDrive C# spike: BeginPlay`, the C++ message, `Hello from C#`, and periodic `tick location` lines.
+The managed bootstrap line (`[Bootstrap] JapanDrive C# services initialised`) is written at Display level. `PrintString` output is screen-only, so add `-LogCmds="LogBlueprintUserMessages Verbose"` to the command line when you need the spike lines in `Saved/Logs/JapanDrive.log` or `-stdout`.
+
+## Debugging managed code (P0-08)
+
+Debug symbols are portable `*.pdb` files written next to the assemblies in `Binaries/Managed/net10.0`, so no extra build step is needed. Verified 2026-12-04: the editor loads `JapanDrive.Gameplay.dll` from that folder and `JdLog` output reaches `Saved/Logs/JapanDrive.log`.
+
+1. Open `JapanDrive.sln` in Visual Studio 2026.
+2. Start the editor (`UnrealEditor.exe JapanDrive.uproject`) and play `L_Spike`, or run the headless command above.
+3. `Debug > Attach to Process`, pick `UnrealEditor.exe`, code type **Managed (.NET Core)** (or Automatic), Attach.
+4. If the breakpoint stays hollow, open `Debug > Windows > Modules`, confirm `JapanDrive.Gameplay.dll` is loaded and has symbols from `Binaries/Managed/net10.0`, and disable *Enable Just My Code* in `Tools > Options > Debugging > General`.
+5. Set a breakpoint in `Script/JapanDrive/Spikes/ASpikeActor.cs` (for example inside `Tick`) and let it run; it hits every frame.
+6. Hot reload: the UnrealSharp toolbar reload rebuilds and swaps the managed assembly; existing breakpoints survive method-body edits. Adding new `[UClass]`/`[UFunction]` members still requires an editor restart.
 
 ## Packaging a Windows build
 
