@@ -66,7 +66,7 @@ Goal: a clean, versioned project where a C# feature can be added, debugged and p
 - [x] **P1-05** Create the core C# assembly layout: `JapanDrive.Core`, `.Vehicles`, `.Weather`, `.Radio`, `.UI`. `S` **Done: five pure projects plus the UE-facing `JapanDrive.Gameplay` project.**
 - [x] **P1-06** Add a lightweight service locator plus structured logging wrapped around UE_LOG. `S` **Done: `ServiceLocator`, `JdLog`, `UnrealJdLogger`; bootstrap log verified in game.**
 - [x] **P1-07** Create `GameInstance` subsystem and world subsystem bootstraps in C#. `S` **Done: `UJapanDriveGameInstanceSubsystem` owns the bootstrap sequence, `UJapanDriveWorldSubsystem` hooks world init/begin-play; both verified in a headless `L_Spike` run.**
-- [ ] **P1-08** Settings + save system: `UGameUserSettings` wrapper, JSON save file, versioned schema. `M`
+- [x] **P1-08** Settings + save system: `UGameUserSettings` wrapper, JSON save file, versioned schema. `M` **Done: `ProfileService` + `SaveFileStore` (atomic JSON, schema v1) loaded by the game-instance subsystem; `UnrealUserSettings` applies display settings. Verified headless: `Saved/profile.json` written and 31 tests pass.**
 - [ ] **P1-09** Enhanced Input setup: input mapping contexts per mode, device auto-detection (keyboard/mouse, gamepad, wheel + pedals). `M`
 - [ ] **P1-10** Debug toolkit: console commands (`jd.weather`, `jd.car`, `jd.tp`), on-screen debug HUD, `stat` presets. `S`
 - [x] **P1-11** Unit test harness for C# (xUnit or NUnit) covering pure logic only (weather mapping, unit conversion). `S` **Done: `Tests/JapanDrive.Tests`, 21 tests passing.**
