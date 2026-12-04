@@ -65,7 +65,7 @@ Goal: a clean, versioned project where a C# feature can be added, debugged and p
 - [x] **P1-04** Integrate UnrealSharp: plugin, C# project, build scripts, hot reload verified. `M` **Done: editor hot reload reports ready; `BuildUserSolution` and packaged Shipping builds load `JapanDrive.Gameplay.dll`; see `Docs/SETUP.md`.**
 - [x] **P1-05** Create the core C# assembly layout: `JapanDrive.Core`, `.Vehicles`, `.Weather`, `.Radio`, `.UI`. `S` **Done: five pure projects plus the UE-facing `JapanDrive.Gameplay` project.**
 - [x] **P1-06** Add a lightweight service locator plus structured logging wrapped around UE_LOG. `S` **Done: `ServiceLocator`, `JdLog`, `UnrealJdLogger`; bootstrap log verified in game.**
-- [ ] **P1-07** Create `GameInstance` subsystem and world subsystem bootstraps in C#. `S`
+- [x] **P1-07** Create `GameInstance` subsystem and world subsystem bootstraps in C#. `S` **Done: `UJapanDriveGameInstanceSubsystem` owns the bootstrap sequence, `UJapanDriveWorldSubsystem` hooks world init/begin-play; both verified in a headless `L_Spike` run.**
 - [ ] **P1-08** Settings + save system: `UGameUserSettings` wrapper, JSON save file, versioned schema. `M`
 - [ ] **P1-09** Enhanced Input setup: input mapping contexts per mode, device auto-detection (keyboard/mouse, gamepad, wheel + pedals). `M`
 - [ ] **P1-10** Debug toolkit: console commands (`jd.weather`, `jd.car`, `jd.tp`), on-screen debug HUD, `stat` presets. `S`

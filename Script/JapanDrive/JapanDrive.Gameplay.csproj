@@ -6,8 +6,22 @@
   </PropertyGroup>
   <Import Project="..\..\Plugins\UnrealSharp\UnrealSharp.Shared.props" />
   <ItemGroup>
+    <Compile Remove="Core\**\*.cs" />
+    <Compile Remove="Vehicles\**\*.cs" />
+    <Compile Remove="Weather\**\*.cs" />
+    <Compile Remove="Radio\**\*.cs" />
+    <Compile Remove="UI\**\*.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <Reference Include="JapanDrive">
       <HintPath>..\..\Binaries\Managed\net10.0\JapanDrive.dll</HintPath>
     </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="Core\JapanDrive.Core.csproj" />
+    <ProjectReference Include="Vehicles\JapanDrive.Vehicles.csproj" />
+    <ProjectReference Include="Weather\JapanDrive.Weather.csproj" />
+    <ProjectReference Include="Radio\JapanDrive.Radio.csproj" />
+    <ProjectReference Include="UI\JapanDrive.UI.csproj" />
   </ItemGroup>
 </Project>
