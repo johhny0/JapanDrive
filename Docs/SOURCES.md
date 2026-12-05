@@ -83,5 +83,5 @@ CC BY 4.0 requires stating that changes were made. The credits screen must say t
 - [ ] Confirm the exact PLATEAU dataset version for Yokohama (LOD1 vs LOD2 coverage, texture availability) and download it.
 - [ ] Read the per-layer restrictions on National Land Numerical Information before using anything beyond the road layer.
 - [ ] Confirm which GSI tile layers are plain attribution and which are 基本測量成果 requiring an application.
-- [ ] Confirm Open-Meteo's terms for a shipped game (free tier is for non-commercial use; check the paid tier).
+- [x] Confirm Open-Meteo's terms for a shipped game (free tier is for non-commercial use; check the paid tier). **Done 2026-12-04: free tier is non-commercial only, CC BY 4.0; paid subscription required for a commercial build. See `Docs/WEATHER-API.md`.**
 - [ ] Store the downloaded dataset version, date and licence snapshot in `Docs/LICENSES/`.

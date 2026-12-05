@@ -41,9 +41,9 @@ Goal: remove every unknown that could invalidate months of work. Nothing here is
 - [x] **P0-11** Define the v0.1 map slice: **Minato Mirai 21 + Kannai + Yamashita Park + Yokohama Station** (Naka-ku / Nishi-ku). `S`
 - [x] **P0-12** Data source audit and licensing: OpenStreetMap (ODbL, attribution required), PLATEAU 3D city models (MLIT, check Yokohama coverage and terms), GSI elevation tiles, satellite imagery (most providers forbid game use). `M` - produce an attributed source list. **Done: `Docs/SOURCES.md`.**
 - [x] **P0-13** Record the branding decision: real manufacturer names and badges are allowed in the internal prototype only, and must be replaced with fictional names before any public build. `S` **Done: ADR-0004.**
-- [ ] **P0-14** Soundtrack licensing plan: choose the license model (CC0, CC-BY, paid royalty-free library), confirm in-game and redistribution rights, and define the attribution requirement. `S`
-- [ ] **P0-15** Weather API spike: query Open-Meteo for Yokohama (35.4437 N, 139.6380 E) including `timezone=Asia/Tokyo`, hourly forecast, snow probability. `S`
-- [ ] **P0-16** Performance target definition: 1080p/60 on the reference GPU, 4K/60 on high-end, 16 GB RAM floor, SSD required. `S`
+- [x] **P0-14** Soundtrack licensing plan: choose the license model (CC0, CC-BY, paid royalty-free library), confirm in-game and redistribution rights, and define the attribution requirement. `S` **Done: `Docs/AUDIO_LICENSES.md` - CC0 preferred, CC BY 4.0 allowed with credit; every track must permit commercial use, bundled redistribution and modification; per-track proof checklist and generated attribution defined.**
+- [x] **P0-15** Weather API spike: query Open-Meteo for Yokohama (35.4437 N, 139.6380 E) including `timezone=Asia/Tokyo`, hourly forecast, snow probability. `S` **Done: `Docs/WEATHER-API.md` - live 200 response verified (168 hourly slots, JST, `snowfall`/`snow_depth`/`precipitation_probability`), field units, WMO mapping, free-tier terms and integration constraints recorded.**
+- [x] **P0-16** Performance target definition: 1080p/60 on the reference GPU, 4K/60 on high-end, 16 GB RAM floor, SSD required. `S` **Done: `Docs/PERFORMANCE.md` - targets, pinned reference machine (Ryzen 7 9800X3D / RX 7600 8 GB / 32 GB / SATA SSD), minimum platform, fixed test conditions, frame/memory/IO budgets and measurement method.**
 - [x] **P0-17** Write the one-page product brief (what v0.1 is and is not) and get it approved. `S` **Done: `Docs/PRODUCT_BRIEF.md` (approval pending).**
 
 ### Map reality check (input for P0-10)
@@ -304,13 +304,14 @@ Ship when all of these are true:
 | 4 | Map scale: **literal 1:1 geometry**, tiered detail, one district at a time | Locked. |
 | 5 | v0.1 map slice: Minato Mirai + Kannai + Yamashita Park + Yokohama Station | Locked. |
 | 6 | C# binding: **UnrealSharp** | Locked. P0-04 to P0-06 passed; UnrealCSharp remains the documented fallback. |
+| 7 | Music licence model: **CC0 preferred, CC BY 4.0 with credit** | Locked. Every track must allow commercial use, bundled redistribution and modification; see `Docs/AUDIO_LICENSES.md`. |
+| 8 | Performance targets: **1080p/60 reference (RX 7600), 4K/60 high-end, 16 GB RAM, SSD** | Locked. Budgets and measurement rules in `Docs/PERFORMANCE.md`. |
 
 ### Still open
 
 | # | Question | Recommendation |
 | --- | --- | --- |
-| 7 | Soundtrack licence model: CC0, CC-BY, or a paid royalty-free library? | **CC0 first, CC-BY where the track is worth the credit.** Avoid per-seat or revenue-share licences. |
-| 8 | Ambient traffic and pedestrians in v0.1? | **No** - Phase 8, after the slice is proven. |
+| 9 | Ambient traffic and pedestrians in v0.1? | **No** - Phase 8, after the slice is proven. |
 
 ---
 

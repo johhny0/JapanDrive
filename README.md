@@ -27,6 +27,10 @@ An open-world driving prototype built in Unreal Engine with C# gameplay code.
 - [`Docs/CSHARP-BINDING.md`](Docs/CSHARP-BINDING.md) - UnrealSharp vs UnrealCSharp, decision and spike plan.
 - [`Docs/MAP_PIPELINE.md`](Docs/MAP_PIPELINE.md) - how geodata becomes a driveable 1:1 Unreal world.
 - [`Docs/SETUP.md`](Docs/SETUP.md) - machine setup, verified versions and verification commands.
+- [`Docs/AUDIO_LICENSES.md`](Docs/AUDIO_LICENSES.md) - soundtrack licence model, per-track proof checklist and attribution rules.
+- [`Docs/WEATHER-API.md`](Docs/WEATHER-API.md) - Open-Meteo spike: request, response fields, WMO mapping, terms and limits.
+- [`Docs/PERFORMANCE.md`](Docs/PERFORMANCE.md) - performance targets, pinned reference machine, budgets and measurement method.
+- [`Docs/CODE_CONVENTIONS.md`](Docs/CODE_CONVENTIONS.md) - code split rule, project layout, naming conventions and folder structure.
 - [`Docs/ADR/`](Docs/ADR/README.md) - architecture decision records (engine version, C# binding, audio source, car branding, map scale).
 
 ## Repository layout (target)
@@ -39,10 +43,14 @@ An open-world driving prototype built in Unreal Engine with C# gameplay code.
 /Content/JapanDrive/Radio         # radio UI, station definitions
 /Content/JapanDrive/Audio         # MetaSounds, SFX, mixes
 /Content/JapanDrive/UI            # HUD, menus
-/Source                           # C++ module (thin) + C# project
+/Content/JapanDrive/Maps          # playable maps and map-specific assets
+/Script/JapanDrive                # C# gameplay assembly plus pure logic projects
+/Source                           # thin C++ module
+/Tests                            # pure C# unit tests
+/Tools                            # build, packaging and editor automation
 /Docs                             # design and technical docs
 ```
 
 ## Status
 
-Pre-production. Scope and technology decisions recorded in `Docs/ADR/`. The toolchain is installed, the UE 5.8 project is created and both the native and managed modules build. Next gate: the C# spikes (P0-04 to P0-06) in `Docs/TASKS.md`.
+Pre-production. Scope and technology decisions recorded in `Docs/ADR/`. The toolchain is installed, the UE 5.8 project is created, UnrealSharp is proven in editor and packaged Windows builds, and the Phase 1 C# foundation now has pure-logic projects, a service locator, structured logging and unit tests. Next: the Yokohama map foundation and the remaining Phase 1 bootstraps.

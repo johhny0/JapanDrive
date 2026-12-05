@@ -53,7 +53,7 @@ Cutting these is the point. Each one is a month that does not make the drive bet
 4. Weather shown in game matches the live forecast for Yokohama.
 5. Sunny, rain, night and snow are all reachable in one session and each visibly changes handling.
 6. The radio is usable while driving, and the game runs with no network connection.
-7. 1080p / 60 fps on the reference machine, no streaming stall over one second.
+7. 1080p / 60 fps on the reference machine, no streaming stall over one second (see `Docs/PERFORMANCE.md`).
 8. A single packaged Windows build, with credits and data attributions, that a tester can run cold.
 
 ## Audience

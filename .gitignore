@@ -24,6 +24,7 @@ Plugins/*/Saved/
 # .NET / C#
 [Bb]in/
 [Oo]bj/
+TestResults/
 *.user
 *.userosscache
 *.DotSettings.user
